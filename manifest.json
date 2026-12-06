@@ -1,0 +1,28 @@
+{
+  "name": "우리 가족 — 가족 공유 앱",
+  "short_name": "우리 가족",
+  "description": "우리 가족이 함께 쓰는 앱 모음. 가족 일정표 Family Desk와 앞으로 추가될 가족 공유 앱을 한곳에서 엽니다.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#FAF8F3",
+  "background_color": "#FAF8F3",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

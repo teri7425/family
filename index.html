@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF8F3">
+<meta name="description" content="우리 가족이 함께 쓰는 앱 모음. 가족 일정표 Family Desk와 앞으로 추가될 가족 공유 앱을 한곳에서 엽니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="우리 가족">
+<title>우리 가족 · 가족 공유 앱</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<style>
+  :root{
+    --bg:#FAF8F3;
+    --card:#FFFFFF;
+    --line:#EAE4D9;
+    --line-soft:#F1EBE0;
+    --wash:#F4EDE2;
+    --ink:#2A2521;
+    --ink-2:#5C544B;
+    --muted:#948A7C;
+    --dad:#2E6F95;
+    --mom:#D96B43;
+    --daughter:#3E8E63;
+    --family:#C68B2C;
+    --gold:#C68B2C;
+    --gold-ink:#A26E14;
+    --shadow:0 1px 2px rgba(112,90,58,.05), 0 12px 28px rgba(112,90,58,.08);
+    --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;background:var(--bg)}
+  body{
+    margin:0;min-height:100dvh;
+    background:
+      radial-gradient(120% 60% at 50% -10%, #FFFDF8 0%, rgba(255,253,248,0) 60%),
+      var(--bg);
+    color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+    letter-spacing:-.01em;-webkit-font-smoothing:antialiased;
+    padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:520px;margin:0 auto}
+  header{display:flex;align-items:center;gap:9px;margin:2px 0 20px}
+  header img{width:30px;height:30px;border-radius:9px;box-shadow:0 3px 8px rgba(112,90,58,.14)}
+  header .word{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--gold-ink)}
+  h1{font-size:25px;line-height:1.28;letter-spacing:-.035em;margin:0 0 7px;font-weight:800}
+  h1 .soft{color:var(--gold-ink)}
+  .lede{margin:0 0 22px;color:var(--ink-2);font-size:14px}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:11.5px;font-weight:700;color:var(--gold-ink);
+    background:#FBF1DD;border:1px solid #F0DFC0;border-radius:999px;padding:4px 9px;
+    margin-bottom:14px;
+  }
+  .chip[hidden]{display:none}
+  .app{
+    display:block;text-decoration:none;color:inherit;
+    background:var(--card);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:18px 18px 16px;margin:0 0 14px;
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .app:active{transform:scale(.988);box-shadow:0 1px 2px rgba(112,90,58,.06)}
+  .app .top{display:flex;gap:13px;align-items:flex-start}
+  .app img.ico{width:52px;height:52px;border-radius:14px;flex:0 0 auto;box-shadow:0 4px 12px rgba(112,90,58,.16)}
+  .app h2{margin:1px 0 3px;font-size:17.5px;letter-spacing:-.03em;font-weight:800}
+  .app .sub{margin:0;color:var(--muted);font-size:12.5px}
+  .members{display:flex;gap:6px;margin:13px 0 0;flex-wrap:wrap}
+  .who{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-2);
+    background:var(--wash);border-radius:999px;padding:4px 9px}
+  .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+  .cta{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    margin-top:15px;background:var(--ink);color:#FFFDF8;
+    border-radius:13px;padding:12px 14px;font-size:14.5px;font-weight:700;letter-spacing:-.02em;
+  }
+  .cta .arw{font-size:15px;opacity:.85}
+  .note{margin:9px 2px 0;color:var(--muted);font-size:11.5px;text-align:center}
+  details.share{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 1px 2px rgba(112,90,58,.04);padding:14px 16px;margin:18px 0 0;
+  }
+  details.share summary{
+    list-style:none;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink-2);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  details.share summary::-webkit-details-marker{display:none}
+  details.share summary .tg{color:var(--gold-ink);font-size:12px;font-weight:700}
+  details.share[open] summary{margin-bottom:11px}
+  .share p{margin:0 0 9px;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+  .share ol{margin:0 0 12px;padding-left:17px;font-size:12.5px;color:var(--ink-2);line-height:1.65}
+  .share li{margin:0 0 3px}
+  .field{display:flex;gap:7px}
+  .field input{
+    flex:1 1 auto;min-width:0;border:1px solid var(--line);background:#FFFEFB;border-radius:11px;
+    padding:10px 11px;font-size:12.5px;color:var(--ink);
+  }
+  .field input::placeholder{color:#B6AC9E}
+  .field button{
+    flex:0 0 auto;border-radius:11px;padding:10px 13px;font-size:12.5px;font-weight:700;
+    background:var(--wash);color:var(--gold-ink);border:1px solid #EADCC3;
+  }
+  .err{margin:8px 0 0;font-size:11.5px;color:#B4482C;font-weight:600}
+  .err[hidden]{display:none}
+  .made{margin-top:14px;padding-top:13px;border-top:1px dashed var(--line)}
+  .made[hidden]{display:none}
+  .made .lab{display:block;font-size:11.5px;font-weight:700;color:var(--gold-ink);margin:0 0 7px}
+  .made input{background:#FBF7EE;color:var(--ink-2);font-size:11.5px}
+  .made .open{display:inline-block;margin:9px 2px 0;font-size:12px;font-weight:700;color:var(--gold-ink);text-decoration:none}
+  .ok{margin:7px 2px 0;font-size:11.5px;color:#3E8E63;font-weight:700}
+  .ok[hidden]{display:none}
+  footer{margin:22px 0 0;text-align:center;color:#B3A897;font-size:11.5px;line-height:1.6}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="./icon-192.png" alt="" width="30" height="30">
+    <span class="word">우리 가족</span>
+  </header>
+
+  <h1>우리 가족이 함께 쓰는<br><span class="soft">가족 앱</span></h1>
+  <p class="lede">일정·할 일을 가족 폰에서 함께 보고, 함께 고칩니다.</p>
+
+  <span class="chip" id="chip" hidden>공유 링크로 열렸어요 · 연결 주소가 유지됩니다</span>
+
+  <a class="app" id="deskLink" href="./family-desk/">
+    <div class="top">
+      <img class="ico" src="./family-desk/icon-192.png" alt="Family Desk 아이콘" width="52" height="52">
+      <div>
+        <h2>Family Desk</h2>
+        <p class="sub">우리 가족 일정표 · 실시간 공유</p>
+      </div>
+    </div>
+    <div class="members">
+      <span class="who"><span class="dot" style="background:var(--dad)"></span>아빠</span>
+      <span class="who"><span class="dot" style="background:var(--mom)"></span>엄마</span>
+      <span class="who"><span class="dot" style="background:var(--daughter)"></span>딸</span>
+    </div>
+    <div class="cta">가족 캘린더 열기 <span class="arw">→</span></div>
+    <p class="note">Chrome 메뉴에서 ‘앱 설치’를 누르면 홈 화면에 앱처럼 깔려요</p>
+  </a>
+
+  <details class="share">
+    <summary>가족에게 보낼 공유 링크 <span class="tg">열기</span></summary>
+    <p>가족 폰이 같은 일정을 보려면 Firebase 주소가 담긴 링크로 한 번만 열면 됩니다. 링크를 열면 그 폰에 주소가 기억돼, 다음부터는 그냥 <b>Family Desk</b>만 눌러도 연결됩니다.</p>
+    <ol>
+      <li>아래에 가족 캘린더의 Firebase 주소를 붙여넣기</li>
+      <li>‘링크 만들기’를 누르고 나온 링크를 ‘복사’</li>
+      <li>카톡·문자로 가족에게 보내기 (한 번 열면 끝)</li>
+    </ol>
+    <div class="field">
+      <input id="dbInput" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+             placeholder="https://…firebasedatabase.app">
+      <button type="button" id="dbGo">링크 만들기</button>
+    </div>
+    <p class="err" id="dbErr" hidden>주소를 확인해 주세요. https:// 로 시작하는 Firebase 주소예요.</p>
+    <div class="made" id="made" hidden>
+      <span class="lab">가족에게 보낼 공유 링크</span>
+      <div class="field">
+        <input id="shareOut" type="text" readonly>
+        <button type="button" id="copyBtn">복사</button>
+      </div>
+      <p class="ok" id="copyMsg" hidden>복사했어요. 카톡·문자에 붙여넣으세요.</p>
+      <a class="open" id="openLink" href="./family-desk/" target="_self">이 링크로 Family Desk 열어보기 →</a>
+    </div>
+  </details>
+
+  <footer>가족 공유 앱은 앞으로도 이곳에 모읍니다.<br>teri7425.github.io/family</footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var chip = document.getElementById('chip');
+  var desk = document.getElementById('deskLink');
+  var db = '';
+  try{
+    var p = new URLSearchParams(location.search);
+    db = (p.get('db') || '').trim();
+  }catch(e){}
+
+  if(db){
+    chip.hidden = false;
+    desk.href = './family-desk/?db=' + encodeURIComponent(db);
+    var input = document.getElementById('dbInput');
+    if(input) input.value = db;
+  }
+
+  function normalizeDb(u){
+    u = String(u || '').trim();
+    if(!u) return '';
+    if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+    u = u.replace(/\/+$/, '');
+    u = u.replace(/\/[^\/]*\.json$/i, '');
+    return u;
+  }
+
+  function validDb(u){
+    var url = normalizeDb(u);
+    if(!url) return '';
+    try{
+      var host = new URL(url).hostname;
+      if(host === 'localhost' || host === '127.0.0.1' || host === '[::1]'){
+        return /^https?:\/\//i.test(url) ? url : '';
+      }
+      if(!/^https:\/\//i.test(url)) return '';
+      if(/(^|\.)firebaseio\.com$/i.test(host) || /(^|\.)firebasedatabase\.app$/i.test(host)) return url;
+    }catch(e){}
+    return '';
+  }
+
+  var go = document.getElementById('dbGo');
+  var field = document.getElementById('dbInput');
+  var err = document.getElementById('dbErr');
+  var made = document.getElementById('made');
+  var out = document.getElementById('shareOut');
+  if(go && field){
+    function submit(){
+      var url = validDb(field.value);
+      if(!url){ err.hidden = false; field.focus(); return; }
+      err.hidden = true;
+      var link, direct;
+      try{
+        var base = location.origin + location.pathname.replace(/index\.html$/, '');
+        if(!/\/$/.test(base)) base += '/';
+        direct = base + 'family-desk/?db=' + encodeURIComponent(url);
+      }catch(e){ direct = 'https://teri7425.github.io/family/family-desk/?db=' + encodeURIComponent(url); }
+      link = direct;
+      out.value = link;
+      document.getElementById('openLink').href = direct;
+      made.hidden = false;
+      document.getElementById('copyMsg').hidden = true;
+      try{ out.focus(); out.select(); }catch(e){}
+    }
+    go.addEventListener('click', submit);
+    field.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); submit(); } });
+    field.addEventListener('input', function(){ err.hidden = true; });
+  }
+
+  var copyBtn = document.getElementById('copyBtn');
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      var val = out.value;
+      function done(){
+        var m = document.getElementById('copyMsg');
+        if(m) m.hidden = false;
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(val).then(done, function(){ try{ out.select(); document.execCommand('copy'); done(); }catch(e){} });
+      }else{
+        try{ out.select(); document.execCommand('copy'); done(); }catch(e){}
+      }
+    });
+  }
+})();
+</script>
+</body>
+</html>
