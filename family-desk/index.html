@@ -649,6 +649,7 @@
           <button type="button" data-repeat="yearly">매년</button>
         </div>
         <p class="rep-note" id="repNote" hidden>반복 일정은 시작일 기준 같은 요일·같은 날짜에 계속 표시돼요.</p>
+        <p class="rep-note" id="repSkip" hidden></p>
       </div>
 
       <label class="field">
@@ -1096,14 +1097,23 @@ function connectDb(announce){
 /* =======================================================
    반복 일정 전개
    ======================================================= */
+/* 반복 일정의 특정 날짜만 빼기(skipDates): ['YYYY-MM-DD'] 배열 또는 { 'YYYY-MM-DD':true }
+   여행처럼 그날만 일정이 없는 경우, 반복은 그대로 두고 해당 날짜만 표시하지 않는다. */
+function skipDatesOf(ev){
+  var sk = ev && ev.skipDates;
+  if(!sk) return [];
+  var arr = Array.isArray(sk) ? sk.slice() : (typeof sk === 'object' ? Object.keys(sk).filter(function(k){ return !!sk[k]; }) : []);
+  return arr.filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(String(k)); }).sort();
+}
 function occurrencesIn(ev, from, to){
   var out = [];
   var base = parseYmd(ev.date);
   if(isNaN(base.getTime())) return out;
   var rep = ev.repeat || 'none';
+  var skips = skipDatesOf(ev);
   var d;
   if(rep === 'none'){
-    if(base >= from && base <= to) out.push(base);
+    if(base >= from && base <= to && skips.indexOf(ymd(base)) === -1) out.push(base);
     return out;
   }
   if(rep === 'weekly'){
@@ -1113,7 +1123,10 @@ function occurrencesIn(ev, from, to){
       d = addDays(d, weeks*7);
     }
     var guard = 0;
-    while(d <= to && guard++ < 400){ out.push(new Date(d)); d = addDays(d,7); }
+    while(d <= to && guard++ < 400){
+      if(skips.indexOf(ymd(d)) === -1) out.push(new Date(d));
+      d = addDays(d,7);
+    }
     return out;
   }
   if(rep === 'monthly'){
@@ -1124,7 +1137,7 @@ function occurrencesIn(ev, from, to){
       if(day <= dim){
         var cand = new Date(y, m, day);
         if(cand > to) break;
-        if(cand >= from && cand >= base) out.push(cand);
+        if(cand >= from && cand >= base && skips.indexOf(ymd(cand)) === -1) out.push(cand);
       }
       m++; if(m > 11){ m = 0; y++; }
       if(new Date(y,m,1) > to) break;
@@ -1139,7 +1152,7 @@ function occurrencesIn(ev, from, to){
       if(bd > lastDay) continue;
       var c = new Date(yy, bm, bd);
       if(c > to) break;
-      if(c >= from && c >= base) out.push(c);
+      if(c >= from && c >= base && skips.indexOf(ymd(c)) === -1) out.push(c);
     }
     return out;
   }
@@ -1337,6 +1350,10 @@ function eventCard(ev, dateKey){
   var meta = '';
   if(ev.place) meta += '<span class="mi">📍 '+esc(ev.place)+'</span>';
   if(ev.memo)  meta += '<span class="mi">📝 '+esc(ev.memo)+'</span>';
+  var skips = (rep ? skipDatesOf(ev) : []);
+  if(skips.length){
+    meta += '<span class="mi">⏭ '+esc(skips.map(function(k){ return Number(k.slice(5,7))+'/'+Number(k.slice(8,10)); }).join('·'))+' 건너뜀</span>';
+  }
 
   var pills = mem.map(function(m){
     return '<span class="mpill" style="color:'+m.color+';background:'+hexA(m.color,.09)+';border-color:'+hexA(m.color,.26)+'"><i></i>'+m.label+'</span>';
@@ -1715,6 +1732,11 @@ function openSheet(evId, dateKey){
     setMembers(Array.isArray(ev.members) ? ev.members : ['family']);
     setCategory(ev.category || 'chore');
     setRepeat(ev.repeat || 'none');
+    var skips = skipDatesOf(ev);
+    $('repSkip').hidden = !skips.length;
+    $('repSkip').textContent = skips.length
+      ? '⏭ '+skips.map(function(k){ return k.slice(5,7).replace(/^0/,'')+'/'+k.slice(8,10).replace(/^0/,''); }).join('·')+'는 건너뜀 (반복은 유지)'
+      : '';
     $('evPlace').value = ev.place || '';
     $('evMemo').value = ev.memo || '';
   }else{
@@ -1727,6 +1749,8 @@ function openSheet(evId, dateKey){
     setMembers([]);
     setCategory('family');
     setRepeat('none');
+    $('repSkip').hidden = true;
+    $('repSkip').textContent = '';
     $('evPlace').value = '';
     $('evMemo').value = '';
   }
@@ -1862,6 +1886,7 @@ function importJsonFile(file){
           category: e.category || 'chore', repeat: e.repeat || 'none',
           place: e.place || '', memo: e.memo || '',
           done: !!e.done, doneOn: e.doneOn && typeof e.doneOn==='object' ? e.doneOn : {},
+          skipDates: Array.isArray(e.skipDates) ? e.skipDates.filter(function(k){ return /^\d{4}-\d{2}-\d{2}$/.test(String(k)); }) : [],
           createdAt: e.createdAt || now, updatedAt: e.updatedAt || now,
           deleted: false
         };
